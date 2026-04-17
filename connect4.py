@@ -168,7 +168,7 @@ class Connect4Game:
         while c < self.COLS and self.board[row, c] == player:
             count += 1
             c += 1
-        if count >= 3:
+        if count >= 4:
             return True
         
         # Check vertical
@@ -183,7 +183,7 @@ class Connect4Game:
         while r >= 0 and self.board[r, col] == player:
             count += 1
             r -= 1
-        if count >= 3:
+        if count >= 4:
             return True
         
         # Check diagonal (top-left to bottom-right)
@@ -195,12 +195,12 @@ class Connect4Game:
             r += 1
             c += 1
         # Check up-left
-        r, c = row - 1, col + 1
-        while r >= 0 and c < self.COLS and self.board[r, c] == player:
+        r, c = row - 1, col - 1
+        while r >= 0 and c >= 0 and self.board[r, c] == player:
             count += 1
             r -= 1
-            c += 1
-        if count >= 3:
+            c -= 1
+        if count >= 4:
             return True
         
         # Check diagonal (bottom-left to top-right)
@@ -217,7 +217,7 @@ class Connect4Game:
             count += 1
             r -= 1
             c += 1
-        if count >= 3:
+        if count >= 4:
             return True
         
         return False
@@ -242,8 +242,7 @@ class Connect4Game:
     def reset_game(self):
         """Reset the game to initial state."""
         self.board = np.zeros((self.ROWS, self.COLS), dtype=int)
-        if self.current_player == self.PLAYER1:
-            self.current_player = self.PLAYER1
+        self.current_player = self.PLAYER1
         self.update_display()
 
 

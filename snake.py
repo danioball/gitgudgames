@@ -23,6 +23,7 @@ class SnakeGame:
         self.next_direction = (1, 0)
         self.score = 0
         self.game_over = False
+        self.after_id = None
         
         # Set up UI
         self.setup_ui()
@@ -136,13 +137,13 @@ class SnakeGame:
         
         key = event.keysym.lower()
         
-        if key == 'w':
+        if key == 'w' and self.direction != (0, 1):
             self.next_direction = (0, -1)
-        elif key == 's':
+        elif key == 's' and self.direction != (0, -1):
             self.next_direction = (0, 1)
-        elif key == 'a':
+        elif key == 'a' and self.direction != (1, 0):
             self.next_direction = (-1, 0)
-        elif key == 'd':
+        elif key == 'd' and self.direction != (-1, 0):
             self.next_direction = (1, 0)
     
     def update_game(self):
@@ -176,7 +177,6 @@ class SnakeGame:
             self.score += 10
             self.food = self.spawn_food()
         else:
-            self.snake.pop()
             self.snake.pop()
         
         self.draw_game()
@@ -212,7 +212,7 @@ class SnakeGame:
         y1 = y * self.CELL_SIZE + 1
         x2 = x1 + self.CELL_SIZE - 2
         y2 = y1 + self.CELL_SIZE - 2
-        self.canvas.create_oval(x1, y1, x2, y2, fill='#1a252f', outline='#1a252f')
+        self.canvas.create_oval(x1, y1, x2, y2, fill="#ff0000", outline="#ff0000")
         
         # Update score label
         self.score_label.config(text=f"Score: {self.score}")
@@ -221,7 +221,7 @@ class SnakeGame:
         """Main game loop."""
         self.update_game()
         if not self.game_over:
-            self.root.after(self.GAME_SPEED, self.game_loop)
+            self.after_id = self.root.after(self.GAME_SPEED, self.game_loop)
     
     def end_game(self):
         """Handle game over."""
@@ -230,6 +230,9 @@ class SnakeGame:
     
     def reset_game(self):
         """Reset the game to initial state."""
+        if self.after_id:
+            self.root.after_cancel(self.after_id)
+        self.after_id = None
         self.snake = [(10, 10), (9, 10), (8, 10)]
         self.food = self.spawn_food()
         self.direction = (1, 0)

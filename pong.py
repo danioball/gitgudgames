@@ -1,7 +1,6 @@
 import tkinter as tk
 from tkinter import font
 import random
-import math
 
 class PongGame:
     def __init__(self, root):
@@ -29,6 +28,7 @@ class PongGame:
         self.left_score = 0
         self.right_score = 0
         self.game_over = False
+        self.after_id = None
         
         # Key states
         self.left_paddle_up = False
@@ -173,6 +173,12 @@ class PongGame:
             self.right_paddle_y -= self.PADDLE_SPEED
         if self.right_paddle_down:
             self.right_paddle_y += self.PADDLE_SPEED
+
+        # Keep paddles inside the canvas boundaries
+        min_y = self.PADDLE_HEIGHT / 2
+        max_y = self.CANVAS_HEIGHT - self.PADDLE_HEIGHT / 2
+        self.left_paddle_y = max(min_y, min(self.left_paddle_y, max_y))
+        self.right_paddle_y = max(min_y, min(self.right_paddle_y, max_y))
     
     def update_ball(self):
         """Update ball position and check collisions."""
@@ -255,7 +261,7 @@ class PongGame:
         ball_y1 = self.ball_y - self.BALL_SIZE
         ball_x2 = self.ball_x + self.BALL_SIZE
         ball_y2 = self.ball_y + self.BALL_SIZE
-        self.canvas.create_oval(ball_x1, ball_y1, ball_x2, ball_y2, fill='#1a252f', outline='#1a252f')
+        self.canvas.create_oval(ball_x1, ball_y1, ball_x2, ball_y2, fill='#ffffff', outline='#ffffff')
         
         # Update score label
         self.score_label.config(text=f"Player 1: {self.left_score}  |  Player 2: {self.right_score}")
@@ -266,7 +272,7 @@ class PongGame:
             self.update_paddles()
             self.update_ball()
             self.draw_game()
-            self.root.after(self.GAME_SPEED, self.game_loop)
+            self.after_id = self.root.after(self.GAME_SPEED, self.game_loop)
         else:
             winner = "Player 1 (Blue)" if self.left_score >= 11 else "Player 2 (Red)"
             self.canvas.create_text(
@@ -278,6 +284,9 @@ class PongGame:
     
     def reset_game(self):
         """Reset the game to initial state."""
+        if self.after_id:
+            self.root.after_cancel(self.after_id)
+        self.after_id = None
         self.left_paddle_y = self.CANVAS_HEIGHT / 2
         self.right_paddle_y = self.CANVAS_HEIGHT / 2
         self.ball_x = self.CANVAS_WIDTH / 2
